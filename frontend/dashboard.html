@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario | La Buena Tierra</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="marca">
+            <div class="logo">🌱</div>
+            <h2>La Buena Tierra</h2>
+            <p>Control de inventario</p>
+        </div>
+
+        <nav class="menu">
+            <button class="menu-btn activo" data-seccion="inicio">Inicio</button>
+            <button class="menu-btn" data-seccion="productos">Productos</button>
+            <button class="menu-btn" data-seccion="entradas">Entradas</button>
+            <button class="menu-btn" data-seccion="salidas">Salidas</button>
+            <button class="menu-btn" data-seccion="inventario">Inventario</button>
+            <button class="menu-btn" data-seccion="historial">Historial</button>
+        </nav>
+
+        <button id="cerrarSesion" class="cerrar-sesion">
+            Cerrar sesión
+        </button>
+    </aside>
+
+    <main class="principal">
+
+        <header class="cabecera">
+            <div class="cabecera-titulo">
+                <button id="abrirMenu" class="abrir-menu" aria-label="Abrir menú">☰</button>
+                <div>
+                    <h2>Panel de administración</h2>
+                    <p>Sistema de Control de Inventario</p>
+                </div>
+            </div>
+
+            <div class="usuario">
+                <div class="avatar">A</div>
+                <div>
+                    <strong id="nombreUsuario">Administrador</strong>
+                    <small>Administrador del sistema</small>
+                </div>
+            </div>
+        </header>
+
+        <div class="contenido">
+
+            <div id="mensajeGlobal" role="status" hidden></div>
+
+            <!-- INICIO -->
+            <section id="inicio" class="seccion activa">
+                <div class="titulo-seccion">
+                    <h1>Resumen general</h1>
+                    <p>Consulta el estado actual de tu inventario.</p>
+                </div>
+
+                <div class="tarjetas">
+                    <article class="tarjeta">
+                        <span>Productos registrados</span>
+                        <h2 id="totalProductos">—</h2>
+                        <small>Productos activos</small>
+                    </article>
+
+                    <article class="tarjeta">
+                        <span>Stock registrado</span>
+                        <h2 id="stockTotal">—</h2>
+                        <small>Suma de existencias</small>
+                    </article>
+
+                    <article class="tarjeta entrada">
+                        <span>Entradas</span>
+                        <h2 id="totalEntradas">—</h2>
+                        <small>Movimientos registrados</small>
+                    </article>
+
+                    <article class="tarjeta salida">
+                        <span>Salidas</span>
+                        <h2 id="totalSalidas">—</h2>
+                        <small>Movimientos registrados</small>
+                    </article>
+                </div>
+
+                <div class="alertas">
+                    <div class="alerta alerta-amarilla">
+                        Stock bajo: <strong id="stockBajo">—</strong>
+                    </div>
+                    <div class="alerta alerta-roja">
+                        Productos agotados: <strong id="sinStock">—</strong>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-cabecera">
+                        <h3>Productos en inventario</h3>
+                        <button class="btn-secundario" data-ir="inventario">
+                            Ver inventario
+                        </button>
+                    </div>
+
+                    <div class="tabla-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Stock</th>
+                                    <th>Unidad</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaInicio"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PRODUCTOS -->
+            <section id="productos" class="seccion">
+                <div class="titulo-seccion">
+                    <h1>Gestión de productos</h1>
+                    <p>Registra, modifica y administra los productos.</p>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-cabecera">
+                        <input type="search" id="buscarProducto"
+                               placeholder="Buscar producto...">
+                        <button id="nuevoProducto" class="btn-primario">
+                            + Nuevo producto
+                        </button>
+                    </div>
+
+                    <div class="tabla-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Presentación</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaProductos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ENTRADAS -->
+            <section id="entradas" class="seccion">
+                <div class="titulo-seccion">
+                    <h1>Entrada de productos</h1>
+                    <p>Registra el ingreso de mercancía al almacén.</p>
+                </div>
+
+                <div class="panel formulario-panel">
+                    <form id="formEntrada">
+                        <label for="productoEntrada">Producto</label>
+                        <select id="productoEntrada" required></select>
+
+                        <div class="stock-info" id="stockEntrada">
+                            Selecciona un producto.
+                        </div>
+
+                        <label for="cantidadEntrada">Cantidad de ingreso</label>
+                        <input type="number" id="cantidadEntrada"
+                               min="1" max="2147483647" step="1" required>
+
+                        <label for="motivoEntrada">Motivo del ingreso</label>
+                        <textarea id="motivoEntrada" rows="4"
+                                  placeholder="Compra, reposición de stock..."
+                                  required></textarea>
+
+                        <button type="submit" class="btn-primario">
+                            Registrar entrada
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SALIDAS -->
+            <section id="salidas" class="seccion">
+                <div class="titulo-seccion">
+                    <h1>Salida de productos</h1>
+                    <p>Registra la salida de mercancía del almacén.</p>
+                </div>
+
+                <div class="panel formulario-panel">
+                    <form id="formSalida">
+                        <label for="productoSalida">Producto</label>
+                        <select id="productoSalida" required></select>
+
+                        <div class="stock-info" id="stockSalida">
+                            Selecciona un producto.
+                        </div>
+
+                        <label for="cantidadSalida">Cantidad de salida</label>
+                        <input type="number" id="cantidadSalida"
+                               min="1" max="2147483647" step="1" required>
+
+                        <label for="motivoSalida">Motivo de la salida</label>
+                        <textarea id="motivoSalida" rows="4"
+                                  placeholder="Venta, despacho, devolución..."
+                                  required></textarea>
+
+                        <button type="submit" class="btn-peligro">
+                            Registrar salida
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- INVENTARIO -->
+            <section id="inventario" class="seccion">
+                <div class="titulo-seccion">
+                    <h1>Inventario general</h1>
+                    <p>Consulta las existencias actuales de cada producto.</p>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-cabecera">
+                        <input type="search" id="buscarInventario"
+                               placeholder="Buscar en inventario...">
+
+                        <select id="filtroInventario">
+                            <option value="todos">Todos los productos</option>
+                            <option value="disponible">Disponibles</option>
+                            <option value="bajo">Stock bajo</option>
+                            <option value="agotado">Agotados</option>
+                        </select>
+                    </div>
+
+                    <div class="tabla-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Stock actual</th>
+                                    <th>Stock mínimo</th>
+                                    <th>Unidad</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaInventario"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HISTORIAL -->
+            <section id="historial" class="seccion">
+                <div class="titulo-seccion">
+                    <h1>Historial de movimientos</h1>
+                    <p>Consulta las entradas y salidas registradas.</p>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-cabecera">
+                        <input type="search" id="buscarHistorial"
+                               placeholder="Buscar movimiento...">
+
+                        <select id="filtroHistorial">
+                            <option value="todos">Todos los movimientos</option>
+                            <option value="ENTRADA">Entradas</option>
+                            <option value="SALIDA">Salidas</option>
+                        </select>
+                    </div>
+
+                    <div class="tabla-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Producto</th>
+                                    <th>Tipo</th>
+                                    <th>Cantidad</th>
+                                    <th>Stock anterior</th>
+                                    <th>Stock actual</th>
+                                    <th>Motivo</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaHistorial"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <footer>
+                © 2026 Corporación Agrícola La Buena Tierra
+            </footer>
+        </div>
+    </main>
+
+    <!-- MODAL DE PRODUCTOS -->
+    <div id="modalProducto" class="modal" hidden>
+        <div class="modal-contenido" role="dialog"
+             aria-modal="true" aria-labelledby="tituloModal">
+
+            <div class="modal-cabecera">
+                <h2 id="tituloModal">Nuevo producto</h2>
+                <button id="cerrarModal" class="btn-cerrar"
+                        aria-label="Cerrar ventana">×</button>
+            </div>
+
+            <form id="formProducto">
+                <input type="hidden" id="productoId">
+
+                <label for="nombreProducto">Nombre del producto</label>
+                <input id="nombreProducto" maxlength="200" required>
+
+                <label for="categoriaProducto">Categoría</label>
+                <input id="categoriaProducto" maxlength="150"
+                       list="listaCategorias" required>
+
+                <datalist id="listaCategorias">
+                    <option value="Abonos foliares">
+                    <option value="Fertilizantes">
+                    <option value="Herbicidas">
+                    <option value="Insecticidas">
+                </datalist>
+
+                <div class="form-grid">
+                    <div>
+                        <label for="presentacionProducto">Presentación</label>
+                        <input id="presentacionProducto" maxlength="150">
+                    </div>
+
+                    <div>
+                        <label for="unidadProducto">Unidad de medida</label>
+                        <input id="unidadProducto" maxlength="100" required>
+                    </div>
+
+                    <div>
+                        <label for="precioProducto">Precio (S/)</label>
+                        <input type="number" id="precioProducto"
+                               min="0" max="9999999999.99" step="0.01" required>
+                    </div>
+
+                    <div>
+                        <label for="minimoProducto">Stock mínimo</label>
+                        <input type="number" id="minimoProducto"
+                               min="0" max="2147483647" step="1" value="5" required>
+                    </div>
+                </div>
+
+                <label for="descripcionProducto">Descripción</label>
+                <textarea id="descripcionProducto" rows="3"></textarea>
+
+                <p class="nota">
+                    Las existencias se actualizan mediante entradas y salidas.
+                </p>
+
+                <div class="modal-botones">
+                    <button type="button" id="cancelarProducto"
+                            class="btn-secundario">Cancelar</button>
+                    <button type="submit" class="btn-primario">
+                        Guardar producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
